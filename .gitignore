@@ -1,0 +1,14 @@
+# Environments
+venv/
+.env
+
+# Cache
+__pycache__/
+*.pyc
+
+# Data
+mnist/
+
+# Outputs
+*.png
+*.jpg
