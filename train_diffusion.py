@@ -2,12 +2,6 @@ import torch
 import torchvision
 from torch import nn
 from torch.utils.data import DataLoader
-from matplotlib import pyplot as plt
-import os
-
-# Set device
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"Using device: {device}")
 
 # 1. The Data
 def get_dataloader(batch_size=128):
@@ -62,7 +56,7 @@ class BasicUNet(nn.Module):
         return x
 
 # 4. Training
-def train(model, dataloader, epochs=3, lr=1e-3):
+def train(model, dataloader, epochs=3, lr=1e-3, device="cpu"):
     loss_fn = nn.MSELoss()
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     losses = []
@@ -94,7 +88,7 @@ def train(model, dataloader, epochs=3, lr=1e-3):
     return losses
 
 # 5. Sampling
-def sample(model, n_samples=8, n_steps=40):
+def sample(model, n_samples=8, n_steps=40, device="cpu"):
     """Generate samples using the trained model."""
     print(f"Sampling {n_samples} images with {n_steps} steps...")
     model.eval()
@@ -109,38 +103,3 @@ def sample(model, n_samples=8, n_steps=40):
             x = x*(1-mix_factor) + pred*mix_factor
             
     return x.detach().cpu()
-
-if __name__ == "__main__":
-    # Ensure matplotlib doesn't try to open windows if running headless
-    import matplotlib
-    matplotlib.use('Agg')
-
-    print("Initializing Diffusion Engine from Scratch...")
-    dataloader = get_dataloader(batch_size=128)
-    
-    net = BasicUNet().to(device)
-    print(f"Model parameters: {sum(p.numel() for p in net.parameters())}")
-    
-    print("Starting training...")
-    losses = train(net, dataloader, epochs=5) # Increased to 5 epochs for better results
-    
-    # Plot losses
-    plt.figure()
-    plt.plot(losses)
-    plt.title("Training Loss")
-    plt.ylim(0, 0.1)
-    plt.savefig("loss_curve.png")
-    print("Saved loss_curve.png")
-    
-    # Sample images
-    samples = sample(net, n_samples=64, n_steps=40)
-    
-    # Plot samples
-    plt.figure(figsize=(8, 8))
-    plt.imshow(torchvision.utils.make_grid(samples, nrow=8)[0].clip(0, 1), cmap='Greys')
-    plt.title("Generated Samples")
-    plt.axis("off")
-    plt.savefig("generated_samples.png")
-    print("Saved generated_samples.png")
-    
-    print("Done!")

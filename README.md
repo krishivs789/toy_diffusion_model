@@ -11,9 +11,9 @@ A basic implementation of a diffusion engine built from scratch using PyTorch. T
    pip install -r requirements.txt
    ```
 
-2. Run the training script:
+2. Run the main script to train and generate samples:
    ```bash
-   python train_diffusion.py
+   python main.py
    ```
 
 ## Output
